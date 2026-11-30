@@ -11,8 +11,8 @@ class CmsFileRepository {
     private string $menuFile;
 
     public function __construct(
-            string $cmsRoot = '../public',
-            string $backupDir = '../storage/aimanager/backups/cms'
+            string $cmsRoot = __DIR__ . '/../../../../',
+            string $backupDir = __DIR__ . '/../../../../storage/aimanager/backups/cms'
     ) {
         $this->contentDir = rtrim($cmsRoot, '/') . '/content';
         $this->backupDir = rtrim($backupDir, '/');
@@ -209,7 +209,7 @@ class CmsFileRepository {
             if (!isset($menu[$name]) || !is_array($menu[$name])) {
                 throw new RuntimeException(
                                 'Missing or invalid menu: ' . $name
-                        );
+                );
             }
 
             foreach ($menu[$name] as $item) {
@@ -220,7 +220,7 @@ class CmsFileRepository {
                 ) {
                     throw new RuntimeException(
                                     'Every menu item needs title and url.'
-                            );
+                    );
                 }
 
                 $url = trim((string) $item['url']);
@@ -261,37 +261,36 @@ class CmsFileRepository {
      * Buduje bezpieczny plik PHTML.
      */
 
-/**
- * Buduje plik PHTML z metadanymi SEO i treścią strony.
- */
-private function buildPageContent(
-        string $title,
-        string $description,
-        string $html
-): string {
-    if (trim($title) === '') {
-        throw new RuntimeException('Page title cannot be empty.');
+    /**
+     * Buduje plik PHTML z metadanymi SEO i treścią strony.
+     */
+    private function buildPageContent(
+            string $title,
+            string $description,
+            string $html
+    ): string {
+        if (trim($title) === '') {
+            throw new RuntimeException('Page title cannot be empty.');
+        }
+
+        if (strlen($html) > 200000) {
+            throw new RuntimeException('Page content is too large.');
+        }
+
+        $content = trim($html);
+
+        if ($content === '') {
+            throw new RuntimeException('Page content cannot be empty.');
+        }
+
+        // Metadane SEO generuje CMS na podstawie parametrów.
+        $seoHeader = "<?php\n"
+                . '$title = ' . var_export($title, true) . ";\n"
+                . '$description = ' . var_export($description, true) . ";\n"
+                . "?>\n\n";
+
+        return $seoHeader . $content . "\n";
     }
-
-    if (strlen($html) > 200000) {
-        throw new RuntimeException('Page content is too large.');
-    }
-
-    $content = trim($html);
-
-    if ($content === '') {
-        throw new RuntimeException('Page content cannot be empty.');
-    }
-
-    // Metadane SEO generuje CMS na podstawie parametrów.
-    $seoHeader = "<?php\n"
-            . '$title = ' . var_export($title, true) . ";\n"
-            . '$description = ' . var_export($description, true) . ";\n"
-            . "?>\n\n";
-
-    return $seoHeader . $content . "\n";
-}
-
 
     /**
      * Walidacja sluga i ścieżki.
@@ -357,4 +356,5 @@ private function buildPageContent(
             }
         }
     }
+
 }
